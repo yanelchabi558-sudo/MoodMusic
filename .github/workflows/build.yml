@@ -27,9 +27,7 @@ jobs:
 
       - name: Build Debug APK
         working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -37,4 +35,3 @@ jobs:
           name: MoodMusic-debug-apk
           path: ${{ env.PROJECT_DIR }}/**/*.apk
           if-no-files-found: error
-
