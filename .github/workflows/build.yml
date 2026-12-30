@@ -1,37 +1,44 @@
-name: Build APK
+
+name: Construire MoodMusic
 
 on:
   workflow_dispatch:
   push:
-    branches: [ principal, main ]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Installer Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - name: Unzip project
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraire le projet ZIP
         run: |
-          mkdir -p /tmp/proj
-          unzip -q "$(ls *.zip | head -n1)" -d /tmp/proj
-          PROJECT_DIR=$(dirname "$(find /tmp/proj -name settings.gradle -o -name settings.gradle.kts | head -n1)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          mkdir extracted
+          unzip -o *.zip -d extracted
+          test -f extracted/MoodMusic_Android/app/build.gradle
 
-      - name: Build Debug APK
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle assembleDebug --no-daemon
+      - name: Compiler l'application Android
+        working-directory: extracted/MoodMusic_Android
+        run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Récupérer l'APK
         uses: actions/upload-artifact@v4
         with:
-          name: MoodMusic-debug-apk
-          path: ${{ env.PROJECT_DIR }}/**/*.apk
-          if-no-files-found: error
+          name: MoodMusic-APK
+          path: extracted/MoodMusic_Android/app/build/outputs/apk/debug/*.apk
